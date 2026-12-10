@@ -22,7 +22,7 @@ export function KeysPage() {
   const [renaming, setRenaming] = useState<ApiKey | null>(null);
   const [revoking, setRevoking] = useState<ApiKey | null>(null);
 
-  const canCreate = session.role === "owner";
+  const canCreate = session.role === "owner" || session.role === "admin";
   const canManage = session.role === "owner" || session.role === "admin";
 
   return (

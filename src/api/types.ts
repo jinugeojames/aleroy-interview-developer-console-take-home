@@ -20,6 +20,16 @@ export interface ApiKey {
   created_at: string;
   last_used_at: string | null;
   created_by: UserRef;
+  /** Null when the key has no limit. Resets each calendar month (UTC). */
+  monthly_limit_nano: string | null;
+  spent_this_month_nano: string;
+}
+
+/** Send only the fields that change. */
+export interface UpdateKeyRequest {
+  name?: string;
+  /** Null removes the limit. */
+  monthly_limit_nano?: string | null;
 }
 
 export interface ApiKeyWithSecret extends ApiKey {

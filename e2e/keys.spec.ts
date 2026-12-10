@@ -39,7 +39,7 @@ test.describe("API keys", () => {
 
   test("renames a key", async ({ page }) => {
     await page.goto("/keys");
-    await page.getByRole("button", { name: "Rename ci-runner" }).click();
+    await page.getByRole("button", { name: "Edit ci-runner" }).click();
 
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Name").fill("ci-runner-linux");
@@ -47,6 +47,55 @@ test.describe("API keys", () => {
 
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("cell", { name: "ci-runner-linux", exact: true })).toBeVisible();
+  });
+
+  test("sets and removes a monthly spend limit", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "polarfox", "Only Polarfox has spend limits");
+    await page.goto("/keys");
+    const row = keyRows(page).filter({ hasText: "ci-runner" });
+    await expect(row).toContainText("No limit");
+
+    const dialog = page.getByRole("dialog");
+    const limit = dialog.getByLabel("Monthly spend limit (USD)");
+    await page.getByRole("button", { name: "Edit ci-runner" }).click();
+    await limit.fill("250.5");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(row).toContainText("of $250.50");
+
+    await page.reload();
+    await page.getByRole("button", { name: "Edit ci-runner" }).click();
+    await expect(limit).toHaveValue("250.50");
+    await limit.clear();
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(row).toContainText("No limit");
+  });
+
+  test("rejects a spend limit below what the key spent this month", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "polarfox", "Only Polarfox has spend limits");
+    await page.goto("/keys");
+    await page.getByRole("button", { name: "Edit data-team-notebooks" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Monthly spend limit (USD)").fill("100");
+    await dialog.getByRole("button", { name: "Save" }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveText(
+      "This key has already spent $310.00 this month. Enter at least that much.",
+    );
+  });
+
+  test("offers spend limits only where the provider has them", async ({ page }, testInfo) => {
+    const enabled = testInfo.project.name === "polarfox";
+    await page.goto("/keys");
+    await expect(keyRows(page)).toHaveCount(10);
+    await expect(page.getByRole("columnheader", { name: "This month" })).toHaveCount(enabled ? 1 : 0);
+
+    await page.getByRole("button", { name: "Edit ci-runner" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByLabel("Name")).toBeVisible();
+    await expect(dialog.getByLabel("Monthly spend limit (USD)")).toHaveCount(enabled ? 1 : 0);
   });
 
   test("revokes a key", async ({ page }) => {

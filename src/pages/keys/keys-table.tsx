@@ -1,19 +1,22 @@
 import type { ApiKey } from "@/api/types";
+import { brand } from "@/brands";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, Td, Th } from "@/components/ui/table";
 import { formatDate } from "@/lib/dates";
+import { formatNanoUsd } from "@/lib/money";
 import { keysCopy } from "./keys.copy";
 
 interface KeysTableProps {
   keys: ApiKey[];
   canManage: boolean;
-  onRename: (key: ApiKey) => void;
+  onEdit: (key: ApiKey) => void;
   onRevoke: (key: ApiKey) => void;
 }
 
-export function KeysTable({ keys, canManage, onRename, onRevoke }: KeysTableProps) {
+export function KeysTable({ keys, canManage, onEdit, onRevoke }: KeysTableProps) {
   const { columns } = keysCopy;
+  const showSpend = brand.features.spendLimits;
 
   return (
     <Table>
@@ -24,6 +27,7 @@ export function KeysTable({ keys, canManage, onRename, onRevoke }: KeysTableProp
           <Th>{columns.createdBy}</Th>
           <Th>{columns.created}</Th>
           <Th>{columns.lastUsed}</Th>
+          {showSpend ? <Th className="text-right">{columns.spent}</Th> : null}
           <Th>{columns.status}</Th>
           {canManage ? <Th className="text-right">{columns.actions}</Th> : null}
         </tr>
@@ -38,6 +42,14 @@ export function KeysTable({ keys, canManage, onRename, onRevoke }: KeysTableProp
             <Td className="whitespace-nowrap">
               {key.last_used_at ? formatDate(key.last_used_at) : keysCopy.neverUsed}
             </Td>
+            {showSpend ? (
+              <Td className="whitespace-nowrap text-right tabular-nums">
+                {formatNanoUsd(key.spent_this_month_nano)}
+                <span className="block text-xs text-muted-foreground">
+                  {key.monthly_limit_nano ? keysCopy.limitOf(formatNanoUsd(key.monthly_limit_nano)) : keysCopy.noLimit}
+                </span>
+              </Td>
+            ) : null}
             <Td>
               <Badge tone={key.status === "active" ? "success" : "neutral"}>{keysCopy.status[key.status]}</Badge>
             </Td>
@@ -48,10 +60,10 @@ export function KeysTable({ keys, canManage, onRename, onRevoke }: KeysTableProp
                     <Button
                       variant="ghost"
                       size="sm"
-                      aria-label={keysCopy.renameLabel(key.name)}
-                      onClick={() => onRename(key)}
+                      aria-label={keysCopy.editLabel(key.name)}
+                      onClick={() => onEdit(key)}
                     >
-                      {keysCopy.rename}
+                      {keysCopy.edit}
                     </Button>
                     <Button
                       variant="ghost"

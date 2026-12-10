@@ -19,6 +19,7 @@ export const keysCopy = {
     createdBy: "Created by",
     created: "Created",
     lastUsed: "Last used",
+    spent: "This month",
     status: "Status",
     actions: "Actions",
   },
@@ -27,9 +28,11 @@ export const keysCopy = {
     revoked: "Revoked",
   },
   neverUsed: "Never",
-  rename: "Rename",
+  limitOf: (limit: string) => `of ${limit}`,
+  noLimit: "No limit",
+  edit: "Edit",
   revoke: "Revoke",
-  renameLabel: (name: string) => `Rename ${name}`,
+  editLabel: (name: string) => `Edit ${name}`,
   revokeLabel: (name: string) => `Revoke ${name}`,
   createDialog: {
     title: "Create API key",
@@ -46,9 +49,19 @@ export const keysCopy = {
     copied: "Copied",
     done: "Done",
   },
-  renameDialog: {
-    title: "Rename key",
+  editDialog: {
+    title: "Edit key",
     nameLabel: "Name",
+    limitLabel: "Monthly spend limit (USD)",
+    limitPlaceholder: "No limit",
+    limitHint: (spent: string) =>
+      `Spent this month: ${spent}. At the limit, requests with this key fail until the next month (UTC). Leave empty for no limit.`,
+    limitErrors: {
+      invalid_format: "Enter an amount in dollars, like 250 or 250.50.",
+      too_small: "Enter at least $1.00.",
+      too_large: "Enter $100,000.00 or less.",
+    },
+    limitBelowSpend: (spent: string) => `This key has already spent ${spent} this month. Enter at least that much.`,
     cancel: "Cancel",
     submit: "Save",
     submitting: "Saving…",

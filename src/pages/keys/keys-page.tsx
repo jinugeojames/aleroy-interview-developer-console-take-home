@@ -9,8 +9,8 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/hooks/use-session";
 import { CreateKeyDialog } from "./create-key-dialog";
 import { keysCopy } from "./keys.copy";
+import { EditKeyDialog } from "./edit-key-dialog";
 import { KeysTable } from "./keys-table";
-import { RenameKeyDialog } from "./rename-key-dialog";
 import { RevokeKeyDialog } from "./revoke-key-dialog";
 import { useKeys } from "./use-keys";
 
@@ -19,7 +19,7 @@ export function KeysPage() {
   const [search, setSearch] = useState("");
   const { state, reload, loadMore, replaceKey } = useKeys(search);
   const [creating, setCreating] = useState(false);
-  const [renaming, setRenaming] = useState<ApiKey | null>(null);
+  const [editing, setEditing] = useState<ApiKey | null>(null);
   const [revoking, setRevoking] = useState<ApiKey | null>(null);
 
   const canCreate = session.role === "owner";
@@ -71,7 +71,7 @@ export function KeysPage() {
 
       {state.status === "ready" && state.items.length > 0 ? (
         <>
-          <KeysTable keys={state.items} canManage={canManage} onRename={setRenaming} onRevoke={setRevoking} />
+          <KeysTable keys={state.items} canManage={canManage} onEdit={setEditing} onRevoke={setRevoking} />
           {state.nextCursor ? (
             <div className="mt-4 flex justify-center">
               <Button variant="outline" disabled={state.loadingMore} onClick={() => void loadMore()}>
@@ -83,8 +83,8 @@ export function KeysPage() {
       ) : null}
 
       {creating ? <CreateKeyDialog onClose={() => setCreating(false)} onCreated={reload} /> : null}
-      {renaming ? (
-        <RenameKeyDialog key={renaming.id} apiKey={renaming} onClose={() => setRenaming(null)} onSaved={replaceKey} />
+      {editing ? (
+        <EditKeyDialog key={editing.id} apiKey={editing} onClose={() => setEditing(null)} onSaved={replaceKey} />
       ) : null}
       {revoking ? (
         <RevokeKeyDialog key={revoking.id} apiKey={revoking} onClose={() => setRevoking(null)} onRevoked={replaceKey} />

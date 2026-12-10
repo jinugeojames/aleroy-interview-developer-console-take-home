@@ -5,6 +5,7 @@ import { ApiError } from "@/api/client";
 const MESSAGES: Record<string, string> = {
   unauthenticated: "Your session has ended. Sign in again.",
   forbidden: "You don't have permission to do this.",
+  feature_not_enabled: "This isn't available for your organization.",
   validation_failed: "Check the highlighted fields.",
   key_not_found: "This key no longer exists. Reload the page.",
   key_name_taken: "An active key with this name already exists.",

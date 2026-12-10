@@ -11,6 +11,8 @@ export interface Session {
   organization: { id: string; name: string };
   /** Role ids differ per provider. Don't branch on it: use `permissions`. */
   role: string;
+  /** Role name as the provider calls it, ready to show. */
+  role_label: string;
   permissions: Permissions;
 }
 
@@ -61,6 +63,7 @@ export interface Member {
   name: string;
   email: string;
   role: string;
+  role_label: string;
   joined_at: string;
 }
 

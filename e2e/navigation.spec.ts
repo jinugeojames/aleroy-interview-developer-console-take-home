@@ -1,8 +1,8 @@
-import { expect, test } from "./support";
+import { expect, signInAs, test } from "./support";
 
 const BRANDS = {
-  polarfox: { consoleName: "Polarfox Console", billing: true },
-  brickyard: { consoleName: "Brickyard Developer Hub", billing: false },
+  polarfox: { consoleName: "Polarfox Console", billing: true, user: "u_dana", role: "Developer" },
+  brickyard: { consoleName: "Brickyard Developer Hub", billing: false, user: "u_marco", role: "Maintainer" },
 } as const;
 
 test.describe("navigation", () => {
@@ -22,6 +22,15 @@ test.describe("navigation", () => {
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav.getByRole("link", { name: "Usage" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Billing" })).toHaveCount(brand.billing ? 1 : 0);
+  });
+
+  test("shows roles by the names the provider gives them", async ({ page }, testInfo) => {
+    const brand = BRANDS[testInfo.project.name as keyof typeof BRANDS];
+    await signInAs(page, brand.user);
+    await page.goto("/members");
+
+    await expect(page.getByRole("banner").getByText(brand.role, { exact: true })).toBeVisible();
+    await expect(page.locator("tbody").getByText(brand.role, { exact: true })).toBeVisible();
   });
 
   test("opens usage and members", async ({ page }) => {

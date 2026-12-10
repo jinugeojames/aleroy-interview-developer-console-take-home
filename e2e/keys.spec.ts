@@ -1,4 +1,11 @@
-import { expect, keyRows, test } from "./support";
+import { expect, keyRows, signInAs, test } from "./support";
+
+// Demo users by what their role allows, per brand (see README, "Demo users").
+const ACCESS = [
+  { can: "manage keys", users: { polarfox: "u_adam", brickyard: "u_marco" }, create: true, manage: true },
+  { can: "only create keys", users: { polarfox: "u_dana", brickyard: "u_mina" }, create: true, manage: false },
+  { can: "only see keys", users: { polarfox: "u_victor", brickyard: "u_arlo" }, create: false, manage: false },
+] as const;
 
 test.describe("API keys", () => {
   test("shows the first page and loads the rest", async ({ page }) => {
@@ -68,6 +75,18 @@ test.describe("API keys", () => {
     await expect(keyRows(page)).toHaveCount(1);
     await expect(page.getByRole("cell", { name: "ingest-eu-11", exact: true })).toBeVisible();
   });
+
+  for (const access of ACCESS) {
+    test(`shows the actions of a user who can ${access.can}`, async ({ page }, testInfo) => {
+      await signInAs(page, access.users[testInfo.project.name as keyof typeof access.users]);
+      await page.goto("/keys");
+      await expect(keyRows(page)).toHaveCount(10);
+
+      await expect(page.getByRole("button", { name: "Create key" })).toHaveCount(access.create ? 1 : 0);
+      await expect(page.getByRole("button", { name: "Rename ci-runner" })).toHaveCount(access.manage ? 1 : 0);
+      await expect(page.getByRole("button", { name: "Revoke ci-runner" })).toHaveCount(access.manage ? 1 : 0);
+    });
+  }
 
   test("tells the user when nothing matches", async ({ page }) => {
     await page.goto("/keys");

@@ -31,7 +31,7 @@ const STATUS_TONE = { succeeded: "success", refunded: "warning", failed: "danger
 export function BillingPage() {
   const session = useSession();
 
-  if (session.role !== "owner") {
+  if (!session.permissions.billing_view) {
     return (
       <>
         <PageHeader title={copy.title} description={copy.description} />

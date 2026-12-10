@@ -9,7 +9,18 @@ export interface UserRef {
 export interface Session {
   user: UserRef;
   organization: { id: string; name: string };
+  /** Role ids differ per provider. Don't branch on it: use `permissions`. */
   role: string;
+  permissions: Permissions;
+}
+
+/** What the current user may do. The backend enforces the same rules. */
+export interface Permissions {
+  keys_create: boolean;
+  keys_update: boolean;
+  keys_revoke: boolean;
+  members_invite: boolean;
+  billing_view: boolean;
 }
 
 export interface ApiKey {

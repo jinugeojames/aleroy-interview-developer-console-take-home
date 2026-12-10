@@ -63,7 +63,30 @@ test.describe("API keys", () => {
     await page.goto("/keys");
     await expect(keyRows(page)).toHaveCount(10);
 
-    await page.getByRole("searchbox", { name: "Search keys" }).pressSequentially("ingest-eu-11", { delay: 40 });
+    // The API answers in any order. Hold back the answer for "ingest" until
+    // the answer for "ingest-eu-11" is on screen, then let it in: it must not
+    // replace it.
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(
+      (url) => url.pathname === "/api/v1/keys" && url.searchParams.get("search") === "ingest",
+      async (route) => {
+        await gate;
+        await route.continue();
+      },
+    );
+    const stale = page.waitForRequest((request) => new URL(request.url()).searchParams.get("search") === "ingest");
+
+    const searchbox = page.getByRole("searchbox", { name: "Search keys" });
+    await searchbox.pressSequentially("ingest", { delay: 40 });
+    const staleRequest = await stale;
+    await searchbox.pressSequentially("-eu-11", { delay: 40 });
+    await expect(keyRows(page)).toHaveCount(1);
+
+    release();
+    // Wait until it is answered or was cancelled, and the page has rendered.
+    await (await staleRequest.response())?.finished();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
     await expect(keyRows(page)).toHaveCount(1);
     await expect(page.getByRole("cell", { name: "ingest-eu-11", exact: true })).toBeVisible();

@@ -6,6 +6,7 @@ import { EmptyState, ErrorState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TableSkeleton } from "@/components/ui/skeleton";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useSession } from "@/hooks/use-session";
 import { CreateKeyDialog } from "./create-key-dialog";
 import { keysCopy } from "./keys.copy";
@@ -17,7 +18,9 @@ import { useKeys } from "./use-keys";
 export function KeysPage() {
   const session = useSession();
   const [search, setSearch] = useState("");
-  const { state, reload, loadMore, replaceKey } = useKeys(search);
+  // The list (and its empty state) follows the term once typing pauses.
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const { state, reload, loadMore, replaceKey } = useKeys(debouncedSearch);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<ApiKey | null>(null);
   const [revoking, setRevoking] = useState<ApiKey | null>(null);
@@ -62,8 +65,8 @@ export function KeysPage() {
       ) : null}
 
       {state.status === "ready" && state.items.length === 0 ? (
-        search ? (
-          <EmptyState title={keysCopy.noMatches(search)} description={keysCopy.noMatchesHint} />
+        debouncedSearch ? (
+          <EmptyState title={keysCopy.noMatches(debouncedSearch)} description={keysCopy.noMatchesHint} />
         ) : (
           <EmptyState title={keysCopy.empty.title} description={keysCopy.empty.description} />
         )
